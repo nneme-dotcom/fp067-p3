@@ -1,0 +1,14 @@
+// Lectura de la colección `drills` de Firestore.
+// En el P3 la app solo lee: el alta y la edición se hacen en la web del P2.
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '../firebase';
+import { Drill } from '../models/drill';
+
+const COLLECTION = 'drills';
+
+/** Lee todos los drills una vez, ordenados por nombre. */
+export async function getDrills(): Promise<Drill[]> {
+  const snapshot = await getDocs(collection(db, COLLECTION));
+  const drills = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Drill);
+  return drills.sort((a, b) => a.name.localeCompare(b.name));
+}
