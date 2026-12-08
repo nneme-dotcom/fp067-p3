@@ -36,16 +36,27 @@ export default function HomeScreen({ navigation }: Props) {
       contentContainerStyle={styles.content}
       data={drills}
       keyExtractor={(drill) => drill.id}
-      ListHeaderComponent={<Text style={styles.title}>Volleyball drills</Text>}
+      ListHeaderComponent={
+        <View>
+          <Text style={styles.title}>Volleyball drills</Text>
+          <Text style={styles.muted}>{drills.length} drills · tap one to see it</Text>
+        </View>
+      }
       ListEmptyComponent={<Text style={styles.muted}>{error || 'No drills yet.'}</Text>}
       renderItem={({ item }) => (
         <Pressable
           style={styles.card}
           onPress={() => navigation.navigate('Detail', { drill: item })}
+          accessibilityRole="button"
         >
+          {/* Datos principales del drill; el resto está en el detalle */}
           <Text style={styles.name}>{item.name}</Text>
+          <Text style={styles.objective} numberOfLines={2}>
+            {item.objective}
+          </Text>
           <Text style={styles.muted}>
             {item.players} players · {item.space}
+            {item.group ? ` · ${item.group}` : ''}
           </Text>
         </Pressable>
       )}
@@ -66,5 +77,6 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   name: { fontFamily: fonts.bold, fontSize: 16, color: colors.text, marginBottom: 4 },
+  objective: { fontFamily: fonts.text, color: colors.text, lineHeight: 20, marginBottom: 6 },
   muted: { fontFamily: fonts.text, color: colors.muted },
 });
