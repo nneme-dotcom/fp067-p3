@@ -5,7 +5,8 @@ export interface Drill {
   id: string;
   name: string;
   objective: string;
-  players: number;
+  /** En Firestore se guarda como texto ("12"). */
+  players: number | string;
   space: 'Full court' | 'Half court';
   description: string;
   group?: 'Pepper' | 'Ball control';
@@ -17,6 +18,6 @@ export interface Drill {
   progressions?: string;
   /** URL absoluta de la animación 3D (la abre el reproductor). */
   animationUrl?: string;
-  /** URL de la imagen. */
+  /** URL absoluta de la imagen (captura de la animación). */
   image?: string;
 }
