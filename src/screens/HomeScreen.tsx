@@ -39,7 +39,7 @@ export default function HomeScreen({ navigation }: Props) {
       ListHeaderComponent={
         <View>
           <Text style={styles.title}>Volleyball drills</Text>
-          <Text style={styles.muted}>{drills.length} drills · tap one to see it</Text>
+          {drills.length > 0 ? <Text style={styles.muted}>{drills.length} drills · tap one to see it</Text> : null}
         </View>
       }
       ListEmptyComponent={<Text style={styles.muted}>{error || 'No drills yet.'}</Text>}

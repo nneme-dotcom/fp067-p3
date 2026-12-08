@@ -24,10 +24,12 @@ const REPORT = `window.ReactNativeWebView.postMessage(${PLAY_BUTTON}.getAttribut
 // Se ejecuta al cargar la página: oculta sus propios controles (usamos los nuestros)
 // y nos dice el estado inicial.
 const ON_LOAD = `
-  var style = document.createElement('style');
-  style.textContent = '.controls { display: none !important; }';
-  document.head.appendChild(style);
-  ${REPORT}
+  try {
+    var style = document.createElement('style');
+    style.textContent = '.controls { display: none !important; }';
+    document.head.appendChild(style);
+    ${REPORT}
+  } catch (e) {}
   true;
 `;
 

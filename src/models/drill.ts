@@ -5,8 +5,7 @@ export interface Drill {
   id: string;
   name: string;
   objective: string;
-  /** En Firestore se guarda como texto ("12"). */
-  players: number | string;
+  players: number;
   space: 'Full court' | 'Half court';
   description: string;
   group?: 'Pepper' | 'Ball control';
