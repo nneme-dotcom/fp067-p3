@@ -4,8 +4,8 @@ App móvil en **React Native (Expo)** para consultar los drills de voleibol del 
 
 ## Pantallas
 - **Home**: título y lista de drills con `FlatList` (nombre, objetivo, jugadoras, espacio y grupo).
-- **Detail**: todos los campos del drill y la imagen, que se amplía a pantalla completa al tocarla.
-- **Animation**: la animación 3D del drill (URL de Firestore) en un `WebView`, con 4 botones propios: Play/Pause, Restart, −1 s y +1 s.
+- **Detail**: todos los campos del drill (también fundamento, puntos clave y material) y la imagen, que se amplía a pantalla completa al tocarla.
+- **Video**: el vídeo MP4 del drill (URL de Firestore, campo `videoUrl`) con `expo-video` y 6 botones propios: Play/Pause, Restart, −5 s, +5 s, Mute y Fullscreen.
 
 Navegación con React Navigation (Stack): flecha para volver y botón «Home» en la cabecera.
 
@@ -23,4 +23,6 @@ En CodeSandbox arranca solo (`.codesandbox/tasks.json`, puerto 8081).
 La consigna cita `@react-native-firebase`, pero esa librería necesita compilar código nativo y no arranca en Expo Go ni en CodeSandbox, donde la entrega tiene que compilar. El SDK de JavaScript de Firebase (`firebase`) hace lo mismo (`initializeApp` y leer la colección) y funciona en las tres plataformas.
 
 ## El reproductor
-El elemento multimedia de cada drill es su animación 3D, publicada en Firebase Hosting; su dirección está en el campo `animationUrl`. Cada animación trae un pequeño «mando a distancia» (`lib/vb-remote.js`) que entiende 4 órdenes. En el móvil se abre en un `WebView` (`react-native-webview`) y los botones llaman al mando con `injectJavaScript`. En la versión web no hay `WebView`: va en un `iframe` y los mismos botones le mandan las órdenes con `postMessage`.
+El elemento multimedia de cada drill es un **vídeo MP4** publicado en Firebase Hosting; su dirección está en el campo `videoUrl`. Cada vídeo es un ciclo completo del drill, sin errores de ejecución, grabado fotograma a fotograma desde el simulador de entrenamientos del equipo. La app lo reproduce con `expo-video`, que funciona en el móvil (Expo Go) y en la web, y lo controla con sus propios botones (sin los controles nativos).
+
+Los drills con `retired: true` siguen en Firestore para la web del P2, pero no salen en la lista.

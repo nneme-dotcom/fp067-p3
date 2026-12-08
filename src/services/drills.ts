@@ -6,10 +6,10 @@ import { Drill } from '../models/drill';
 
 const COLLECTION = 'drills';
 
-/** Lee todos los drills una vez, ordenados por nombre. */
+/** Lee todos los drills una vez, sin los retirados (retired: true), ordenados por nombre. */
 export async function getDrills(): Promise<Drill[]> {
   const snapshot = await getDocs(collection(db, COLLECTION));
-  const drills = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Drill);
+  const drills = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Drill).filter((drill) => !drill.retired);
   // Si a un documento le falta el nombre, se ordena como texto vacío en vez de romper la lista.
   return drills.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
 }

@@ -1,5 +1,9 @@
-// Los datos de un drill, igual que en el P2.
+// Los datos de un drill (colección `drills` de Firestore, la misma del P2).
 // Los campos con `?` son opcionales.
+
+/** Tipo de drill (para agrupar en la lista). */
+export type DrillGroup = 'Pepper' | 'Ball control' | 'Serve and receive' | 'Attack and defense' | 'Game';
+
 export interface Drill {
   /** Lo pone Firestore al crear el documento. */
   id: string;
@@ -8,15 +12,26 @@ export interface Drill {
   players: number;
   space: 'Full court' | 'Half court';
   description: string;
-  group?: 'Pepper' | 'Ball control';
+  group?: DrillGroup;
+  /** Fundamento principal que se trabaja (Pass, Serve, Attack…). */
+  focus?: string;
+  /** Puntos clave: uno por línea. */
+  cues?: string;
+  /** Material que hace falta. */
+  equipment?: string;
   fixedRoles?: string;
   rotating?: string;
   /** Cada línea es un paso. */
   sequence?: string;
   rotation?: string;
+  /** Variantes y progresiones: una por línea. */
   progressions?: string;
-  /** URL absoluta de la animación 3D (la abre el reproductor). */
-  animationUrl?: string;
-  /** URL absoluta de la imagen (captura de la animación). */
+  /** URL absoluta del vídeo MP4 (lo abre el reproductor). */
+  videoUrl?: string;
+  /** URL absoluta de la imagen (un fotograma del vídeo). */
   image?: string;
+  /** URL de la animación 3D: la usa la web del P2, el P3 ya no. */
+  animationUrl?: string;
+  /** Drill que ya no se usa: se queda en Firestore para el P2, pero no sale en la lista del P3. */
+  retired?: boolean;
 }

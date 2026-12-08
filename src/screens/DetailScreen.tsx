@@ -22,6 +22,7 @@ export default function DetailScreen({ route, navigation }: Props) {
         <Text style={styles.tag}>{drill.players} players</Text>
         <Text style={styles.tag}>{drill.space}</Text>
         {drill.group ? <Text style={styles.tag}>{drill.group}</Text> : null}
+        {drill.focus ? <Text style={styles.tag}>Focus: {drill.focus}</Text> : null}
       </View>
 
       {/* Imagen: al tocarla se abre en grande */}
@@ -35,16 +36,18 @@ export default function DetailScreen({ route, navigation }: Props) {
       )}
 
       <Pressable style={styles.button} onPress={() => navigation.navigate('Player', { drill })}>
-        <Text style={styles.buttonText}>Watch animation</Text>
+        <Text style={styles.buttonText}>Watch video</Text>
       </Pressable>
 
       <Field label="Objective" text={drill.objective} />
       <Field label="Description" text={drill.description} />
+      <Field label="Key points" text={drill.cues} bulleted />
+      <Field label="Equipment" text={drill.equipment} />
       <Field label="Fixed roles" text={drill.fixedRoles} />
       <Field label="Rotating players" text={drill.rotating} />
       <Field label="Sequence" text={drill.sequence} numbered />
       <Field label="Rotation" text={drill.rotation} />
-      <Field label="Progressions" text={drill.progressions} />
+      <Field label="Variants and progressions" text={drill.progressions} />
 
       {/* Imagen a pantalla completa. Se cierra tocando en cualquier sitio. */}
       <Modal visible={zoomed} transparent animationType="fade" onRequestClose={() => setZoomed(false)}>
@@ -59,11 +62,11 @@ export default function DetailScreen({ route, navigation }: Props) {
   );
 }
 
-type FieldProps = { label: string; text?: string; numbered?: boolean };
+type FieldProps = { label: string; text?: string; numbered?: boolean; bulleted?: boolean };
 
 // Un campo con su título. Si el texto tiene varias líneas, se muestra una por párrafo
-// (y numeradas en la secuencia). Si el campo está vacío, no se pinta nada.
-function Field({ label, text, numbered }: FieldProps) {
+// (numeradas en la secuencia y con viñeta en los puntos clave). Si el campo está vacío, no se pinta nada.
+function Field({ label, text, numbered, bulleted }: FieldProps) {
   if (!text) return null;
   const lines = text.split('\n').filter((line) => line.trim() !== '');
 
@@ -72,7 +75,7 @@ function Field({ label, text, numbered }: FieldProps) {
       <Text style={styles.label}>{label}</Text>
       {lines.map((line, i) => (
         <Text key={i} style={styles.text}>
-          {numbered ? `${i + 1}. ` : ''}
+          {numbered ? `${i + 1}. ` : bulleted ? '• ' : ''}
           {line}
         </Text>
       ))}

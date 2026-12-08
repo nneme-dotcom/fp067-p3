@@ -57,6 +57,7 @@ export default function HomeScreen({ navigation }: Props) {
           <Text style={styles.muted}>
             {item.players} players · {item.space}
             {item.group ? ` · ${item.group}` : ''}
+            {item.focus ? ` · ${item.focus}` : ''}
           </Text>
         </Pressable>
       )}
