@@ -15,10 +15,8 @@ export interface Drill {
   sequence?: string;
   rotation?: string;
   progressions?: string;
-  /** Enlace a la animación 3D. */
+  /** URL absoluta de la animación 3D (la abre el reproductor). */
   animationUrl?: string;
   /** URL de la imagen. */
   image?: string;
-  /** URL del vídeo (MP4). */
-  video?: string;
 }

@@ -44,7 +44,7 @@ export default function App() {
       >
         <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'VBE Eagles', headerRight: undefined }} />
         <Stack.Screen name="Detail" component={DetailScreen} options={{ title: 'Drill' }} />
-        <Stack.Screen name="Player" component={PlayerScreen} options={{ title: 'Video' }} />
+        <Stack.Screen name="Player" component={PlayerScreen} options={{ title: 'Animation' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
