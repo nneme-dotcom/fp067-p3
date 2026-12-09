@@ -9,6 +9,10 @@ export const colors = {
   muted: '#a0a6a6',
 };
 
+// Ancho máximo del contenido. En el móvil no se nota; en la web de escritorio
+// evita que las tarjetas, la imagen y el vídeo ocupen toda la pantalla.
+export const MAX_WIDTH = 720;
+
 export const fonts = {
   title: 'BebasNeue_400Regular',
   text: 'Inter_400Regular',

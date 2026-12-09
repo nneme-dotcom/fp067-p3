@@ -36,7 +36,7 @@ export default function App() {
           headerTitleStyle: { fontFamily: fonts.title, fontSize: 24 },
           // Botón «Home» a la derecha para volver al inicio desde cualquier pantalla.
           headerRight: () => (
-            <Pressable onPress={() => navigation.popToTop()} hitSlop={10}>
+            <Pressable onPress={() => navigation.popToTop()} hitSlop={10} accessibilityRole="button" style={{ marginRight: 8 }}>
               <Text style={{ color: colors.lime, fontFamily: fonts.bold }}>Home</Text>
             </Pressable>
           ),

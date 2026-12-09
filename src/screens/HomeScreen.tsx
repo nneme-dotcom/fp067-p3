@@ -5,7 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { Drill } from '../models/drill';
 import { getDrills } from '../services/drills';
-import { colors, fonts } from '../theme';
+import { colors, fonts, MAX_WIDTH } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
@@ -68,7 +68,7 @@ export default function HomeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   list: { backgroundColor: colors.background },
-  content: { padding: 16, gap: 12 },
+  content: { padding: 16, gap: 12, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   title: { fontFamily: fonts.title, fontSize: 40, color: colors.lime },
   card: {
     backgroundColor: colors.surfaceAlt,

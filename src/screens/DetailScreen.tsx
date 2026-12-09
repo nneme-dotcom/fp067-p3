@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, MAX_WIDTH } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
 
@@ -35,7 +35,7 @@ export default function DetailScreen({ route, navigation }: Props) {
         <Text style={styles.hint}>This drill has no image yet.</Text>
       )}
 
-      <Pressable style={styles.button} onPress={() => navigation.navigate('Player', { drill })}>
+      <Pressable style={styles.button} onPress={() => navigation.navigate('Player', { drill })} accessibilityRole="button">
         <Text style={styles.buttonText}>Watch video</Text>
       </Pressable>
 
@@ -51,7 +51,7 @@ export default function DetailScreen({ route, navigation }: Props) {
 
       {/* Imagen a pantalla completa. Se cierra tocando en cualquier sitio. */}
       <Modal visible={zoomed} transparent animationType="fade" onRequestClose={() => setZoomed(false)}>
-        <Pressable style={styles.modal} onPress={() => setZoomed(false)} accessibilityLabel="Close image">
+        <Pressable style={styles.modal} onPress={() => setZoomed(false)} accessibilityRole="button" accessibilityLabel="Close image">
           {drill.image ? (
             <Image source={{ uri: drill.image }} style={styles.fullImage} resizeMode="contain" />
           ) : null}
@@ -85,7 +85,7 @@ function Field({ label, text, numbered, bulleted }: FieldProps) {
 
 const styles = StyleSheet.create({
   screen: { backgroundColor: colors.background },
-  content: { padding: 16, gap: 16 },
+  content: { padding: 16, gap: 16, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   title: { fontFamily: fonts.title, fontSize: 32, color: colors.lime },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tag: {

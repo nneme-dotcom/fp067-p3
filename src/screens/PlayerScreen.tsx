@@ -2,17 +2,21 @@
 // con 6 botones propios: Play/Pause, Restart, −5 s, +5 s, Mute y Fullscreen.
 // Uso expo-video: funciona igual en el móvil (Expo Go) y en la web (CodeSandbox), donde es una etiqueta <video>.
 import { useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, MAX_WIDTH } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Player'>;
 
 // Segundos que avanzan o retroceden los botones −5 s y +5 s.
 const STEP = 5;
+
+// Alto que dejo libre para la cabecera, el título, el tiempo y los botones,
+// así el vídeo y los controles caben juntos en la pantalla (también en un portátil).
+const RESERVED_HEIGHT = 300;
 
 // Pasa segundos a «m:ss» (por ejemplo 65 → «1:05»).
 function clock(seconds: number) {
@@ -23,6 +27,11 @@ function clock(seconds: number) {
 export default function PlayerScreen({ route }: Props) {
   const { drill } = route.params;
   const view = useRef<VideoView>(null);
+
+  // Ancho del vídeo: el de la pantalla menos los márgenes, sin pasar del máximo
+  // y sin que su alto (16:9) empuje los botones fuera de la pantalla.
+  const { width, height } = useWindowDimensions();
+  const videoWidth = Math.min(width - 32, MAX_WIDTH, Math.max(240, ((height - RESERVED_HEIGHT) * 16) / 9));
 
   // El reproductor: se crea con la URL del vídeo y avisa del tiempo cada cuarto de segundo.
   const player = useVideoPlayer(drill.videoUrl ?? null, (p) => {
@@ -58,7 +67,7 @@ export default function PlayerScreen({ route }: Props) {
 
   if (!drill.videoUrl) {
     return (
-      <View style={styles.screen}>
+      <View style={[styles.screen, styles.content]}>
         <Text style={styles.title}>{drill.name}</Text>
         <Text style={styles.muted}>This drill has no video yet.</Text>
       </View>
@@ -66,10 +75,10 @@ export default function PlayerScreen({ route }: Props) {
   }
 
   return (
-    <View style={styles.screen}>
-      <Text style={styles.title}>{drill.name}</Text>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text style={[styles.title, { width: videoWidth }]}>{drill.name}</Text>
 
-      <View style={styles.player}>
+      <View style={[styles.player, { width: videoWidth }]}>
         <VideoView
           ref={view}
           player={player}
@@ -97,7 +106,7 @@ export default function PlayerScreen({ route }: Props) {
         {/* 6. Pantalla completa */}
         <ControlButton label="Fullscreen" onPress={() => view.current?.enterFullscreen()} />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -113,13 +122,14 @@ function ControlButton({ label, onPress }: ControlButtonProps) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 16, gap: 12, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { padding: 16, gap: 12, alignItems: 'center' },
   title: { fontFamily: fonts.title, fontSize: 32, color: colors.lime },
   muted: { fontFamily: fonts.text, color: colors.muted },
-  player: { width: '100%', aspectRatio: 16 / 9, borderRadius: 8, overflow: 'hidden', backgroundColor: colors.surfaceAlt },
+  player: { aspectRatio: 16 / 9, borderRadius: 8, overflow: 'hidden', backgroundColor: colors.surfaceAlt },
   video: { width: '100%', height: '100%' },
   time: { fontFamily: fonts.bold, color: colors.text, textAlign: 'center' },
-  controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', maxWidth: MAX_WIDTH },
   control: { backgroundColor: colors.lime, borderRadius: 8, paddingVertical: 12, paddingHorizontal: 14, minWidth: 64, alignItems: 'center' },
   controlText: { fontFamily: fonts.bold, color: colors.onLime },
 });
