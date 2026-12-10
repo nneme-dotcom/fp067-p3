@@ -13,7 +13,6 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
@@ -60,7 +59,6 @@ export default function HomeScreen({ navigation }: Props) {
   const [error, setError] = useState(false);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
-  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const columns = width >= WIDE ? 2 : 1;
 
@@ -108,9 +106,8 @@ export default function HomeScreen({ navigation }: Props) {
   const header = (
     <View>
       {/* Cabecera grande con las líneas de la pista de fondo */}
-      <View style={[styles.hero, { paddingTop: insets.top + 24 }]}>
+      <View style={styles.hero}>
         <CourtLines />
-        <Text style={styles.kicker}>VBE Eagles · Echternach</Text>
         <Text style={styles.title} accessibilityRole="header">
           Volleyball drills
         </Text>
@@ -273,9 +270,8 @@ function DrillCard({ drill, onPress }: { drill: Drill; onPress: () => void }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingTop: 0, gap: 12, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
-  hero: { marginHorizontal: -16, paddingHorizontal: 16, paddingBottom: 20, overflow: 'hidden' },
-  kicker: { fontFamily: fonts.bold, fontSize: sizes.small, letterSpacing: 2, textTransform: 'uppercase', color: colors.lime },
-  title: { fontFamily: fonts.title, fontSize: sizes.hero, lineHeight: sizes.hero, letterSpacing: 1, color: colors.text, marginTop: 4 },
+  hero: { marginHorizontal: -16, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 20, overflow: 'hidden' },
+  title: { fontFamily: fonts.title, fontSize: sizes.hero, lineHeight: sizes.hero, letterSpacing: 1, color: colors.text },
   count: { fontFamily: fonts.text, fontSize: sizes.small, color: colors.muted, marginTop: 4 },
   search: {
     flexDirection: 'row',

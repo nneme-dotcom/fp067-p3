@@ -1,5 +1,5 @@
 // Pantalla de detalle de un drill: todos los campos que vienen de Firestore, ordenados por importancia.
-// La imagen lleva un botón de play que abre el vídeo; el icono de la esquina la amplía (un Modal).
+// Al tocar la imagen se amplía (un Modal); el botón de play del centro abre el vídeo.
 // En pantallas anchas va en dos columnas: imagen y ficha a la izquierda, texto a la derecha.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -59,30 +59,19 @@ export default function DetailScreen({ route, navigation }: Props) {
     <View style={styles.block}>
       {drill.image ? (
         <View>
-          <Pressable onPress={watch} accessibilityRole="button" accessibilityLabel={`Watch the video of ${drill.name}`} style={(s) => feedback(s)}>
-            <Image
-              source={{ uri: drill.image }}
-              style={styles.image}
-              resizeMode="cover"
-              accessibilityLabel={`Court diagram of ${drill.name}`}
-            />
-            {/* Botón de play encima de la imagen */}
-            <View style={styles.playOverlay} pointerEvents="none">
-              <View style={styles.playCircle}>
-                <Ionicons name="play" size={30} color={colors.onLime} style={{ marginLeft: 4 }} />
-              </View>
+          {/* Tocar la imagen la amplía a pantalla completa */}
+          <Pressable onPress={() => setZoomed(true)} accessibilityRole="button" accessibilityLabel={`Enlarge the court diagram of ${drill.name}`} style={(s) => feedback(s)}>
+            <Image source={{ uri: drill.image }} style={styles.image} resizeMode="cover" />
+            <View style={styles.expand} pointerEvents="none">
+              <Ionicons name="expand" size={18} color={colors.text} />
             </View>
           </Pressable>
-          {/* Ampliar la imagen */}
-          <Pressable
-            onPress={() => setZoomed(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Enlarge image"
-            hitSlop={8}
-            style={(s) => [styles.expand, feedback(s)]}
-          >
-            <Ionicons name="expand" size={18} color={colors.text} />
-          </Pressable>
+          {/* Botón de play en el centro de la imagen: abre el vídeo */}
+          <View style={styles.playOverlay} pointerEvents="box-none">
+            <Pressable onPress={watch} accessibilityRole="button" accessibilityLabel={`Watch the video of ${drill.name}`} style={(s) => [styles.playCircle, feedback(s)]}>
+              <Ionicons name="play" size={30} color={colors.onLime} style={{ marginLeft: 4 }} />
+            </Pressable>
+          </View>
         </View>
       ) : null}
 

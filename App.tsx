@@ -48,11 +48,10 @@ export default function App() {
       <Stack.Navigator
         initialRouteName="Home"
         screenOptions={({ navigation }) => ({
-          // Cabecera negra con la flecha en lima. El título se queda vacío porque
-          // el nombre del drill ya sale grande en la pantalla (no lo repito).
+          // Cabecera negra con el título y la flecha en lima.
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.lime,
-          headerTitle: '',
+          headerTitleStyle: { fontFamily: fonts.title, fontSize: 24 },
           headerShadowVisible: false,
           animation: 'slide_from_right',
           // Botón «Home» a la derecha para volver al inicio desde cualquier pantalla.
@@ -70,10 +69,11 @@ export default function App() {
           ),
         })}
       >
-        {/* La lista lleva su propia cabecera grande, así que oculto la del Stack */}
-        <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
-        <Stack.Screen name="Detail" component={DetailScreen} />
-        <Stack.Screen name="Player" component={PlayerScreen} />
+        {/* headerTitle es el título de la cabecera; title (el nombre del drill, lo pone cada pantalla)
+            es el de la pestaña del navegador */}
+        <Stack.Screen name="Home" component={HomeScreen} options={{ headerTitle: 'VBE Eagles', headerRight: undefined }} />
+        <Stack.Screen name="Detail" component={DetailScreen} options={{ headerTitle: 'Drill' }} />
+        <Stack.Screen name="Player" component={PlayerScreen} options={{ headerTitle: 'Video' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
