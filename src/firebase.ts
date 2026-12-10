@@ -1,8 +1,10 @@
 // Conexión con Firebase (el mismo proyecto fp451 del P2).
 // Uso el SDK de JavaScript de Firebase: funciona en Expo Go, en la web
-// y en CodeSandbox sin compilar nada nativo.
+// y en CodeSandbox sin compilar nada nativo. La app solo lee, así que basta
+// con Firestore Lite: lecturas sueltas (getDocs, getDoc), sin escuchas en tiempo real
+// ni caché sin conexión, y mucho más ligera que el Firestore completo.
 import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore/lite';
 
 // Estos datos son públicos: van en cualquier app web de Firebase.
 // Lo que protege los datos son las reglas de Firestore.

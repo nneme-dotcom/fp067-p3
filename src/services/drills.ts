@@ -1,6 +1,6 @@
 // Lectura de la colección `drills` de Firestore.
 // En el P3 la app solo lee: el alta y la edición se hacen en la web del P2.
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore/lite';
 import { db } from '../firebase';
 import { Drill } from '../models/drill';
 

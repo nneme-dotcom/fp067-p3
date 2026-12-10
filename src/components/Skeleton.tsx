@@ -1,7 +1,7 @@
 // Tarjetas grises que ocupan el sitio de la lista mientras carga (en vez de un círculo girando).
 // Parpadean despacio para que se note que la app está trabajando.
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { colors } from '../theme';
 
 export default function Skeleton({ cards = 5 }: { cards?: number }) {
@@ -10,8 +10,8 @@ export default function Skeleton({ cards = 5 }: { cards?: number }) {
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: false }),
-        Animated.timing(pulse, { toValue: 0.5, duration: 700, useNativeDriver: false }),
+        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(pulse, { toValue: 0.5, duration: 700, useNativeDriver: Platform.OS !== 'web' }),
       ]),
     );
     loop.start();

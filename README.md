@@ -22,7 +22,7 @@ npm run typecheck
 En CodeSandbox arranca solo (`.codesandbox/tasks.json`, puerto 8081).
 
 ## Por qué Expo y el SDK de JavaScript de Firebase
-La consigna cita `@react-native-firebase`, pero esa librería necesita compilar código nativo y no arranca en Expo Go ni en CodeSandbox, donde la entrega tiene que compilar. El SDK de JavaScript de Firebase (`firebase`) hace lo mismo (`initializeApp` y leer la colección) y funciona en las tres plataformas.
+La consigna cita `@react-native-firebase`, pero esa librería necesita compilar código nativo y no arranca en Expo Go ni en CodeSandbox, donde la entrega tiene que compilar. El SDK de JavaScript de Firebase (`firebase`) hace lo mismo (`initializeApp` y leer la colección) y funciona en las tres plataformas. Como la app solo lee, uso **Firestore Lite** (`firebase/firestore/lite`): las mismas lecturas (`getDocs`, `getDoc`) sin tiempo real ni caché sin conexión, con mucho menos código.
 
 ## El reproductor
 El elemento multimedia de cada drill es un **vídeo MP4** publicado en Firebase Hosting; su dirección está en el campo `videoUrl`. Cada vídeo es un ciclo completo del drill, sin errores de ejecución, grabado fotograma a fotograma desde el simulador de entrenamientos del equipo. La app lo reproduce con `expo-video`, que funciona en el móvil (Expo Go) y en la web, y lo controla con sus propios botones (sin los controles nativos).

@@ -13,7 +13,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { Drill } from '../models/drill';
@@ -58,6 +58,9 @@ export default function HomeScreen({ navigation }: Props) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  // Las tarjetas solo entran con animación al cargar la lista. Después no: la lista
+  // monta tarjetas nuevas al hacer scroll y no quiero que aparezcan con retraso.
+  const [animate, setAnimate] = useState(true);
 
   const { width } = useWindowDimensions();
   const columns = width >= WIDE ? 2 : 1;
@@ -76,6 +79,13 @@ export default function HomeScreen({ navigation }: Props) {
   useEffect(() => {
     load().finally(() => setLoading(false));
   }, [load]);
+
+  // Un segundo después de cargar se acaba la animación de entrada.
+  useEffect(() => {
+    if (loading) return;
+    const timer = setTimeout(() => setAnimate(false), 1000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   async function refresh() {
     setRefreshing(true);
@@ -98,7 +108,7 @@ export default function HomeScreen({ navigation }: Props) {
     })
     .filter((section) => section.count > 0);
 
-  const filtering = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS);
+  const filtering = filters.text !== '' || filters.maxPlayers !== null || filters.court !== null || filters.focus !== null;
   // Cambia un filtro; si se toca el que ya estaba activo, se quita.
   const toggle = <K extends keyof Filters>(key: K, value: Filters[K]) =>
     setFilters((f) => ({ ...f, [key]: f[key] === value ? null : value }));
@@ -193,7 +203,7 @@ export default function HomeScreen({ navigation }: Props) {
       renderItem={({ item: row, index }) => (
         <View style={styles.row}>
           {row.map((drill, i) => (
-            <FadeIn key={drill.id} delay={Math.min((index * columns + i) * 50, 400)} style={styles.cell}>
+            <FadeIn key={drill.id} enabled={animate} delay={Math.min((index * columns + i) * 50, 400)} style={styles.cell}>
               <DrillCard drill={drill} onPress={() => navigation.navigate('Detail', { id: drill.id })} />
             </FadeIn>
           ))}

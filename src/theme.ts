@@ -3,7 +3,6 @@ import { DrillGroup } from './models/drill';
 
 export const colors = {
   background: '#000000',
-  surface: '#111313',
   surfaceAlt: '#1b1d1d',
   border: '#2c3030',
   lime: '#cddc39',

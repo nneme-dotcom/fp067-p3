@@ -3,9 +3,13 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, DarkTheme, LinkingOptions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useFonts, BebasNeue_400Regular } from '@expo-google-fonts/bebas-neue';
-import { Inter_400Regular, Inter_700Bold } from '@expo-google-fonts/inter';
-import { Ionicons } from '@expo/vector-icons';
+import { useFonts } from 'expo-font';
+// Importo cada fuente por su ruta: así solo entran en la app los dos pesos de Inter que uso,
+// y no los 18 del paquete.
+import { BebasNeue_400Regular } from '@expo-google-fonts/bebas-neue/400Regular';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import HomeScreen from './src/screens/HomeScreen';
 import DetailScreen from './src/screens/DetailScreen';
 import PlayerScreen from './src/screens/PlayerScreen';
