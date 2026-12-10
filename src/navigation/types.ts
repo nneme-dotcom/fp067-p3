@@ -1,8 +1,8 @@
 // Las pantallas del Stack y lo que recibe cada una.
-import { Drill } from '../models/drill';
-
+// Detalle y vídeo reciben solo el id del drill: así la web puede tener direcciones
+// propias (/drill/<id>) que se pueden recargar, compartir y usar con el botón Atrás.
 export type RootStackParamList = {
   Home: undefined;
-  Detail: { drill: Drill };
-  Player: { drill: Drill };
+  Detail: { id: string };
+  Player: { id: string };
 };

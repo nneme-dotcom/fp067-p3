@@ -1,22 +1,27 @@
 // Pantalla del reproductor: el vídeo MP4 del drill (su URL viene de Firestore, campo videoUrl)
-// con 6 botones propios: Play/Pause, Restart, −5 s, +5 s, Mute y Fullscreen.
+// con controles propios: Play/Pause (el principal), −5 s y +5 s, y debajo Restart, Mute y Fullscreen.
+// También se puede tocar el vídeo para pausarlo y tocar la barra de progreso para saltar a un punto.
 // Uso expo-video: funciona igual en el móvil (Expo Go) y en la web (CodeSandbox), donde es una etiqueta <video>.
-import { useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ComponentRef, useEffect, useRef } from 'react';
+import { ActivityIndicator, GestureResponderEvent, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import { colors, fonts, MAX_WIDTH } from '../theme';
+import { Drill } from '../models/drill';
+import { useDrill } from '../hooks/useDrill';
+import { feedback } from '../components/feedback';
+import { colors, fonts, MAX_WIDTH, sizes } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Player'>;
 
 // Segundos que avanzan o retroceden los botones −5 s y +5 s.
 const STEP = 5;
 
-// Alto que dejo libre para la cabecera, el título, el tiempo y los botones,
+// Alto que dejo libre para la cabecera, el título, la barra de progreso y los botones,
 // así el vídeo y los controles caben juntos en la pantalla (también en un portátil).
-const RESERVED_HEIGHT = 300;
+const RESERVED_HEIGHT = 340;
 
 // Pasa segundos a «m:ss» (por ejemplo 65 → «1:05»).
 function clock(seconds: number) {
@@ -24,9 +29,41 @@ function clock(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-export default function PlayerScreen({ route }: Props) {
-  const { drill } = route.params;
+// La pantalla carga el drill por su id y, cuando lo tiene, monta el reproductor.
+export default function PlayerScreen({ route, navigation }: Props) {
+  const { drill, loading, error } = useDrill(route.params.id);
+
+  // El nombre del drill en la pestaña del navegador.
+  useEffect(() => {
+    if (drill) navigation.setOptions({ title: `${drill.name} · Video` });
+  }, [drill, navigation]);
+
+  if (loading) {
+    return (
+      <View style={[styles.screen, styles.center]}>
+        <ActivityIndicator color={colors.lime} size="large" />
+      </View>
+    );
+  }
+
+  if (!drill || !drill.videoUrl) {
+    return (
+      <View style={[styles.screen, styles.center]}>
+        {drill ? <Text style={styles.title}>{drill.name}</Text> : null}
+        <Text style={styles.muted}>
+          {error ? 'Could not load this drill.' : drill ? 'This drill has no video yet.' : 'This drill does not exist.'}
+        </Text>
+      </View>
+    );
+  }
+
+  return <VideoPlayer drill={drill} videoUrl={drill.videoUrl} />;
+}
+
+function VideoPlayer({ drill, videoUrl }: { drill: Drill; videoUrl: string }) {
   const view = useRef<VideoView>(null);
+  // La barra de progreso, para medir dónde está en la pantalla.
+  const bar = useRef<ComponentRef<typeof View>>(null);
 
   // Ancho del vídeo: el de la pantalla menos los márgenes, sin pasar del máximo
   // y sin que su alto (16:9) empuje los botones fuera de la pantalla.
@@ -34,7 +71,7 @@ export default function PlayerScreen({ route }: Props) {
   const videoWidth = Math.min(width - 32, MAX_WIDTH, Math.max(240, ((height - RESERVED_HEIGHT) * 16) / 9));
 
   // El reproductor: se crea con la URL del vídeo y avisa del tiempo cada cuarto de segundo.
-  const player = useVideoPlayer(drill.videoUrl ?? null, (p) => {
+  const player = useVideoPlayer(videoUrl, (p) => {
     p.loop = false;
     p.timeUpdateEventInterval = 0.25;
   });
@@ -48,6 +85,8 @@ export default function PlayerScreen({ route }: Props) {
     currentOffsetFromLive: null,
     bufferedPosition: 0,
   });
+  const duration = player.duration || 0;
+  const progress = duration > 0 ? Math.min(1, currentTime / duration) : 0;
 
   // Reproducir o pausar. Si el vídeo ha terminado, vuelve a empezar.
   function togglePlay() {
@@ -55,7 +94,7 @@ export default function PlayerScreen({ route }: Props) {
       player.pause();
       return;
     }
-    if (player.duration > 0 && player.currentTime >= player.duration - 0.1) player.currentTime = 0;
+    if (duration > 0 && player.currentTime >= duration - 0.1) player.currentTime = 0;
     player.play();
   }
 
@@ -65,20 +104,31 @@ export default function PlayerScreen({ route }: Props) {
     player.play();
   }
 
-  if (!drill.videoUrl) {
-    return (
-      <View style={[styles.screen, styles.content]}>
-        <Text style={styles.title}>{drill.name}</Text>
-        <Text style={styles.muted}>This drill has no video yet.</Text>
-      </View>
-    );
+  // Al tocar la barra de progreso, salta a ese punto del vídeo.
+  // Mido la barra en la pantalla y comparo con la x del toque (funciona igual en el móvil y en la web).
+  function seekTo(event: GestureResponderEvent) {
+    const touchX = event.nativeEvent.pageX;
+    bar.current?.measureInWindow((x, _y, barWidth) => {
+      if (barWidth > 0 && duration > 0) {
+        const fraction = Math.min(1, Math.max(0, (touchX - x) / barWidth));
+        player.currentTime = fraction * duration;
+      }
+    });
   }
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={[styles.title, { width: videoWidth }]}>{drill.name}</Text>
+      <Text style={[styles.title, { width: videoWidth }]} accessibilityRole="header">
+        {drill.name}
+      </Text>
 
-      <View style={[styles.player, { width: videoWidth }]}>
+      {/* El vídeo: tocarlo lo pausa o lo reproduce. Pausado, enseña un play grande encima. */}
+      <Pressable
+        onPress={togglePlay}
+        accessibilityRole="button"
+        accessibilityLabel={isPlaying ? 'Pause video' : 'Play video'}
+        style={[styles.player, { width: videoWidth }]}
+      >
         <VideoView
           ref={view}
           player={player}
@@ -86,50 +136,114 @@ export default function PlayerScreen({ route }: Props) {
           contentFit="contain"
           nativeControls={false}
           fullscreenOptions={{ enable: true }}
+          pointerEvents="none"
         />
+        {!isPlaying ? (
+          <View style={styles.overlay} pointerEvents="none">
+            <View style={styles.overlayCircle}>
+              <Ionicons name="play" size={30} color={colors.onLime} style={{ marginLeft: 4 }} />
+            </View>
+          </View>
+        ) : null}
+      </Pressable>
+
+      {/* Barra de progreso (se puede tocar para saltar) y tiempos */}
+      <View style={{ width: videoWidth, gap: 6 }}>
+        <Pressable
+          ref={bar}
+          onPress={seekTo}
+          accessibilityRole="adjustable"
+          accessibilityLabel="Video progress"
+          accessibilityValue={{ min: 0, max: Math.round(duration), now: Math.round(currentTime) }}
+          style={styles.bar}
+        >
+          <View style={styles.barTrack}>
+            <View style={[styles.barFill, { width: `${progress * 100}%` }]} />
+          </View>
+        </Pressable>
+        <View style={styles.times}>
+          <Text style={styles.time}>{clock(currentTime)}</Text>
+          <Text style={styles.time}>{clock(duration)}</Text>
+        </View>
       </View>
 
-      <Text style={styles.time}>
-        {clock(currentTime)} / {clock(player.duration || 0)}
-      </Text>
+      {/* Controles principales: −5 s, Play/Pause (grande) y +5 s */}
+      <View style={styles.mainControls}>
+        <RoundButton icon="play-back" label={`Back ${STEP} seconds`} text={`−${STEP} s`} onPress={() => player.seekBy(-STEP)} />
+        <Pressable
+          onPress={togglePlay}
+          accessibilityRole="button"
+          accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
+          style={(s) => [styles.playButton, feedback(s)]}
+        >
+          <Ionicons name={isPlaying ? 'pause' : 'play'} size={32} color={colors.onLime} style={!isPlaying && { marginLeft: 4 }} />
+        </Pressable>
+        <RoundButton icon="play-forward" label={`Forward ${STEP} seconds`} text={`+${STEP} s`} onPress={() => player.seekBy(STEP)} />
+      </View>
 
-      <View style={styles.controls}>
-        {/* 1. Reproducir o pausar */}
-        <ControlButton label={isPlaying ? 'Pause' : 'Play'} onPress={togglePlay} />
-        {/* 2. Volver al principio */}
-        <ControlButton label="Restart" onPress={restart} />
-        {/* 3 y 4. Retroceder o avanzar 5 segundos */}
-        <ControlButton label={`−${STEP} s`} onPress={() => player.seekBy(-STEP)} />
-        <ControlButton label={`+${STEP} s`} onPress={() => player.seekBy(STEP)} />
-        {/* 5. Silencio (los vídeos de los drills no tienen sonido, pero el control funciona con cualquier vídeo) */}
-        <ControlButton label={muted ? 'Unmute' : 'Mute'} onPress={() => (player.muted = !muted)} />
-        {/* 6. Pantalla completa */}
-        <ControlButton label="Fullscreen" onPress={() => view.current?.enterFullscreen()} />
+      {/* Controles secundarios, más discretos. Los vídeos de los drills no tienen sonido,
+          pero Mute funciona con cualquier vídeo. */}
+      <View style={styles.extraControls}>
+        <TextButton icon="refresh" text="Restart" onPress={restart} />
+        <TextButton icon={muted ? 'volume-mute' : 'volume-high'} text={muted ? 'Unmute' : 'Mute'} onPress={() => (player.muted = !muted)} />
+        <TextButton icon="expand" text="Fullscreen" onPress={() => view.current?.enterFullscreen()} />
       </View>
     </ScrollView>
   );
 }
 
-type ControlButtonProps = { label: string; onPress: () => void };
+type Icon = keyof typeof Ionicons.glyphMap;
 
-// Botón de la barra de controles.
-function ControlButton({ label, onPress }: ControlButtonProps) {
+// Botón redondo con contorno lima (−5 s y +5 s).
+function RoundButton({ icon, label, text, onPress }: { icon: Icon; label: string; text: string; onPress: () => void }) {
   return (
-    <Pressable style={styles.control} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
-      <Text style={styles.controlText}>{label}</Text>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={(s) => [styles.roundButton, feedback(s)]}>
+      <Ionicons name={icon} size={18} color={colors.lime} />
+      <Text style={styles.roundText}>{text}</Text>
+    </Pressable>
+  );
+}
+
+// Botón discreto: icono y texto, sin fondo (Restart, Mute y Fullscreen).
+function TextButton({ icon, text, onPress }: { icon: Icon; text: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text} style={(s) => [styles.textButton, feedback(s)]}>
+      <Ionicons name={icon} size={18} color={colors.muted} />
+      <Text style={styles.textButtonText}>{text}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 16, gap: 12, alignItems: 'center' },
-  title: { fontFamily: fonts.title, fontSize: 32, color: colors.lime },
-  muted: { fontFamily: fonts.text, color: colors.muted },
-  player: { aspectRatio: 16 / 9, borderRadius: 8, overflow: 'hidden', backgroundColor: colors.surfaceAlt },
+  center: { alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
+  content: { padding: 16, gap: 14, alignItems: 'center' },
+  title: { fontFamily: fonts.title, fontSize: sizes.title, lineHeight: sizes.title + 2, letterSpacing: 1, color: colors.lime },
+  muted: { fontFamily: fonts.text, fontSize: sizes.body, color: colors.muted },
+  player: { aspectRatio: 16 / 9, borderRadius: 10, overflow: 'hidden', backgroundColor: colors.surfaceAlt },
   video: { width: '100%', height: '100%' },
-  time: { fontFamily: fonts.bold, color: colors.text, textAlign: 'center' },
-  controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', maxWidth: MAX_WIDTH },
-  control: { backgroundColor: colors.lime, borderRadius: 8, paddingVertical: 12, paddingHorizontal: 14, minWidth: 64, alignItems: 'center' },
-  controlText: { fontFamily: fonts.bold, color: colors.onLime },
+  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.25)' },
+  overlayCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
+  // La zona que se toca es más alta que la barra que se ve, para acertar con el dedo.
+  bar: { paddingVertical: 8, justifyContent: 'center' },
+  barTrack: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
+  barFill: { height: '100%', backgroundColor: colors.lime },
+  times: { flexDirection: 'row', justifyContent: 'space-between' },
+  time: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.muted },
+  mainControls: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  playButton: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
+  roundButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderWidth: 2,
+    borderColor: colors.lime,
+    borderRadius: 999,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  roundText: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.lime },
+  extraControls: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+  textButton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8 },
+  textButtonText: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.muted },
 });
